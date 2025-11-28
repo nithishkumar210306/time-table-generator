@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Timetable Scheduler</title>
+    <style>
+      :root {
+        --brand-gradient: linear-gradient(
+          135deg,
+          #7b61ff 0%,
+          #b55cff 50%,
+          #ff4ec7 100%
+        );
+        --btn-blue: #2d7ef7;
+        --btn-blue-600: #1e6be0;
+        --btn-green: #22c55e;
+        --btn-green-700: #179c49;
+        --btn-purple: #8b5cf6;
+        --btn-purple-700: #7046d8;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        display: block;
+        min-height: 100vh;
+        margin: 0;
+        background-color: #f7f9fc;
+        position: relative;
+        overflow-x: hidden;
+        padding-top: 24px;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        background: linear-gradient(
+          45deg,
+          #ff6f91,
+          #ff9671,
+          #ffc75f,
+          #f9f871,
+          #d65db1,
+          skyblue,
+          gold,
+          lightgreen
+        );
+        background-size: 300% 300%;
+        filter: blur(32px) brightness(0.85) opacity(0.55);
+        animation: glitter-body 12s infinite linear;
+      }
+      @keyframes glitter-body {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      /* App Header */
+      .app-header {
+        position: static;
+        background: #fff;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+        border-radius: 14px;
+        margin-top: 12px;
+      }
+      .app-header-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: var(--brand-gradient);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 20px;
+        box-shadow: 0 4px 14px rgba(123, 97, 255, 0.35);
+      }
+      .brand-text {
+        line-height: 1.1;
+      }
+      .brand-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+        color: #1f2937;
+      }
+      .brand-sub {
+        margin: 0;
+        font-size: 12px;
+        color: #6b7280;
+      }
+
+      .header-center {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+      .muted {
+        color: #6b7280;
+        font-weight: 600;
+      }
+      .segmented {
+        display: flex;
+        background: #eef2ff;
+        padding: 6px;
+        border-radius: 12px;
+        gap: 6px;
+      }
+      .seg-btn {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: #1f2937;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .seg-btn.active {
+        background: #2d7ef7;
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(45, 126, 247, 0.35);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .btn {
+        border: none;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 800;
+        color: #fff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn-outline {
+        background: #fff;
+        color: #111827;
+        border: 1px solid #e5e7eb;
+      }
+      .btn-blue {
+        background: #2d7ef7;
+      }
+      .btn-blue:hover {
+        background: #1e6be0;
+      }
+      .btn-green {
+        background: var(--btn-green);
+      }
+      .btn-green:hover {
+        background: var(--btn-green-700);
+      }
+      .btn-purple {
+        background: var(--btn-purple);
+      }
+      .btn-purple:hover {
+        background: var(--btn-purple-700);
+      }
+      .btn-gradient {
+        background: linear-gradient(135deg, #ff4ec7 0%, #a855f7 100%);
+      }
+      .btn-gradient:hover {
+        filter: brightness(0.95);
+      }
+      .role-chip {
+        background: #f3f4f6;
+        color: #374151;
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .content-wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 12px 18px 28px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .container {
+        width: 100%;
+        padding: 20px;
+        background-color: #fff;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+        margin-top: 16px;
+      }
+      .glitter {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          45deg,
+          #ff6f91,
+          #ff9671,
+          #ffc75f,
+          #f9f871,
+          #d65db1,
+          skyblue,
+          gold,
+          lightgreen
+        );
+        background-size: 300% 300%;
+        z-index: -1;
+        filter: blur(8px);
+        animation: glitter 6s infinite linear;
+        border-radius: 12px;
+      }
+      @keyframes glitter {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+      h2 {
+        text-align: center;
+        color: #333;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        padding: 10px;
+        text-align: center;
+        border: 1px solid #e5e7eb;
+        background-color: #ffffff;
+      }
+      th {
+        background-color: #4caf50;
+        color: white;
+      }
+      .form-container {
+        display: flex;
+        gap: 10px;
+        flex-direction: column;
+        margin-top: 20px;
+        z-index: 1;
+      }
+      input {
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+      button {
+        padding: 10px;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      /* Tabs under header */
+      .navbar {
+        display: none !important;
+      }
+      .navbar-content {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 16px;
+        padding: 6px 10px;
+      }
+      .navbar-link {
+        border: none;
+        outline: none;
+        background: none;
+        color: #374151;
+        font-weight: 800;
+        font-size: 1.02em;
+        letter-spacing: 0.3px;
+        margin: 0 8px;
+        padding: 10px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background 0.18s, color 0.18s;
+      }
+      .navbar-link.active,
+      .navbar-link:hover {
+        background: #eef2ff;
+        color: #111827;
+      }
+      .nav-links {
+        justify-self: center;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      /* Smooth tab transitions */
+      .timetable-section {
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 180ms ease, transform 180ms ease;
+      }
+      .timetable-section.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Chatbot */
+      .chatbot-fab {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #2d7ef7;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+        cursor: pointer;
+        z-index: 160;
+      }
+      .chatbot-panel {
+        position: fixed;
+        right: 22px;
+        bottom: 90px;
+        width: 340px;
+        max-height: 60vh;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 160;
+      }
+      .chatbot-panel.open {
+        display: flex;
+      }
+      .chatbot-header {
+        background: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 10px 12px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .chatbot-messages {
+        padding: 12px;
+        gap: 8px;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+      }
+      .chat-msg {
+        max-width: 80%;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      .chat-msg.user {
+        align-self: flex-end;
+        background: #e0ecff;
+        color: #1e3a8a;
+      }
+      .chat-msg.bot {
+        align-self: flex-start;
+        background: #f3f4f6;
+        color: #111827;
+      }
+      .chatbot-input-row {
+        display: flex;
+        gap: 8px;
+        padding: 10px;
+        border-top: 1px solid #e5e7eb;
+      }
+      .chatbot-input-row input {
+        flex: 1;
+        padding: 8px 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      .chatbot-input-row button {
+        padding: 8px 12px;
+        background: #2d7ef7;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="content-wrap">
+      <nav class="navbar" id="navbar">
+        <div class="navbar-content">
+          <div class="brand">
+            <div class="brand-icon">📅</div>
+            <div class="brand-text">
+              <div class="brand-title">TimeTable Pro</div>
+              <div class="brand-sub">Smart Schedule Management</div>
+            </div>
+          </div>
+          <div class="nav-links">
+            <button class="navbar-link active" onclick="switchTab('school')">
+              School Timetable
+            </button>
+            <button class="navbar-link" onclick="switchTab('college')">
+              College Timetable
+            </button>
+            <button class="navbar-link" onclick="switchTab('personal')">
+              Personal Uses
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <header class="app-header">
+        <div class="app-header-inner">
+          <div class="header-center">
+            <div class="muted">👁 View:</div>
+            <div class="segmented" role="tablist" aria-label="View mode">
+              <button
+                id="btn-view-weekly"
+                class="seg-btn active"
+                onclick="setViewMode('weekly')"
+              >
+                ▦ Weekly
+              </button>
+              <button
+                id="btn-view-daily"
+                class="seg-btn"
+                onclick="setViewMode('daily')"
+              >
+                ≡ Daily
+              </button>
+            </div>
+          </div>
+          <div class="header-actions">
+            <div class="role-chip">
+              👤 <span id="role-label">College Student</span>
+            </div>
+            <button class="btn btn-gradient" onclick="autoGenerate()">
+              ✂️ Auto Generate
+            </button>
+            <button class="btn btn-purple" onclick="openManage()">
+              ⚙️ Manage
+            </button>
+            <button class="btn btn-green" onclick="exportCurrentTable()">
+              ⬇️ Export
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div
+        class="container timetable-section"
+        id="section-school"
+        style="display: none"
+      >
+        <div class="glitter"></div>
+        <h2>School Timetable</h2>
+        <div class="form-container">
+          <input
+            type="text"
+            id="subject-school"
+            placeholder="Enter a subject (e.g., Math, Science)"
+            required
+          />
+          <button onclick="addSubject('school')">Add Subject</button>
+          <button onclick="generateTimetable('school')">
+            Generate Timetable
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>8:00 - 8:45</th>
+              <th>8:45 - 9:30</th>
+              <th>9:30 - 10:15</th>
+              <th>10:15 - 11:00</th>
+              <th>11:00 - 11:45</th>
+              <th>12:30 - 1:15</th>
+              <th>1:15 - 2:00</th>
+              <th>2:00 - 2:45</th>
+            </tr>
+          </thead>
+          <tbody id="timetableBody-school"></tbody>
+        </table>
+      </div>
+
+      <div
+        class="container timetable-section"
+        id="section-college"
+        style="display: none"
+      >
+        <div class="glitter"></div>
+        <h2>College Timetable</h2>
+        <div class="form-container">
+          <input
+            type="text"
+            id="subject-college"
+            placeholder="Enter a subject (e.g., Physics, Chemistry)"
+            required
+          />
+          <button onclick="addSubject('college')">Add Subject</button>
+          <button onclick="generateTimetable('college')">
+            Generate Timetable
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>8:00 - 8:45</th>
+              <th>8:45 - 9:30</th>
+              <th>9:30 - 10:15</th>
+              <th>10:15 - 11:00</th>
+              <th>11:00 - 11:45</th>
+              <th>12:30 - 1:15</th>
+              <th>1:15 - 2:00</th>
+              <th>2:00 - 2:45</th>
+            </tr>
+          </thead>
+          <tbody id="timetableBody-college"></tbody>
+        </table>
+      </div>
+
+      <div
+        class="container timetable-section"
+        id="section-personal"
+        style="display: none"
+      >
+        <div class="glitter"></div>
+        <h2>Personal Timetable</h2>
+        <div class="form-container">
+          <input
+            type="text"
+            id="subject-personal"
+            placeholder="Enter a subject (e.g., Gym, Reading)"
+            required
+          />
+          <div
+            style="
+              display: flex;
+              gap: 10px;
+              flex-wrap: wrap;
+              align-items: center;
+            "
+          >
+            <label
+              >Start <input type="time" id="personal-start-time" value="08:00"
+            /></label>
+            <label
+              >End <input type="time" id="personal-end-time" value="14:00"
+            /></label>
+            <label
+              >Slot (min)
+              <input
+                type="number"
+                id="personal-slot-mins"
+                min="5"
+                step="5"
+                value="45"
+            /></label>
+          </div>
+          <button onclick="addSubject('personal')">Add Subject</button>
+          <button onclick="generateTimetable('personal')">
+            Generate Timetable
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>8:00 - 8:45</th>
+              <th>8:45 - 9:30</th>
+              <th>9:30 - 10:15</th>
+              <th>10:15 - 11:00</th>
+              <th>11:00 - 11:45</th>
+              <th>12:30 - 1:15</th>
+              <th>1:15 - 2:00</th>
+              <th>2:00 - 2:45</th>
+            </tr>
+          </thead>
+          <tbody id="timetableBody-personal"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div
+      class="chatbot-fab"
+      id="chatbot-fab"
+      onclick="toggleChat()"
+      title="Chat with Assistant"
+    >
+      💬
+    </div>
+    <div class="chatbot-panel" id="chatbot-panel" aria-hidden="true">
+      <div class="chatbot-header">
+        Assistant
+        <button
+          class="btn btn-outline"
+          style="padding: 4px 8px; border-radius: 6px"
+          onclick="toggleChat()"
+        >
+          ✖
+        </button>
+      </div>
+      <div class="chatbot-messages" id="chatbot-messages"></div>
+      <div class="chatbot-input-row">
+        <input
+          id="chatbot-input"
+          placeholder="Ask anything about your timetable..."
+          onkeydown="if(event.key==='Enter'){sendChatMessage();}"
+        />
+        <button onclick="sendChatMessage()">Send</button>
+      </div>
+    </div>
+
+    <script>
+      // State
+      let viewMode = "weekly";
+      let currentTab = "school";
+
+      // Timetable data
+      let timetableData = { school: [], college: [], personal: [] };
+
+      // Helpers
+      function getCurrentSectionId() {
+        return `section-${currentTab}`;
+      }
+      function getCurrentTable() {
+        return document.querySelector(`#${getCurrentSectionId()} table`);
+      }
+
+      function addSubject(section) {
+        const subjectInput = document.getElementById(`subject-${section}`);
+        const subject = subjectInput.value.trim();
+        if (subject && !timetableData[section].includes(subject)) {
+          timetableData[section].push(subject);
+          alert(`${subject} added.`);
+          subjectInput.value = "";
+        } else {
+          alert("Please enter a unique subject.");
+        }
+      }
+
+      async function apiFetch(url, options = {}, timeoutMs = 6000) {
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { ...options, signal: ctrl.signal });
+          clearTimeout(to);
+          return res;
+        } catch (e) {
+          clearTimeout(to);
+          throw e;
+        }
+      }
+
+      function setViewMode(mode) {
+        viewMode = mode;
+        document
+          .getElementById("btn-view-weekly")
+          .classList.toggle("active", mode === "weekly");
+        document
+          .getElementById("btn-view-daily")
+          .classList.toggle("active", mode === "daily");
+        applyViewModeToCurrentTable();
+      }
+
+      function applyViewModeToCurrentTable() {
+        const table = getCurrentTable();
+        if (!table) return;
+        const rows = table.querySelectorAll("tbody tr");
+        if (viewMode === "weekly") {
+          rows.forEach((r) => (r.style.display = ""));
+        } else {
+          rows.forEach((r) => {
+            const day = r.querySelector("td")?.textContent || "";
+            r.style.display = day === "Monday" ? "" : "none";
+          });
+        }
+      }
+
+      async function generateTimetable(section) {
+        const days = [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ];
+        const timetableBody = document.getElementById(
+          `timetableBody-${section}`
+        );
+        timetableBody.innerHTML = "";
+
+        // Personal slots
+        let slots = [];
+        if (section === "personal") {
+          const table = document.querySelector(`#section-${section} table`);
+          const thead = table.querySelector("thead");
+
+          const start =
+            document.getElementById("personal-start-time")?.value || "08:00";
+          const end =
+            document.getElementById("personal-end-time")?.value || "14:00";
+          const duration =
+            parseInt(
+              document.getElementById("personal-slot-mins")?.value,
+              10
+            ) || 45;
+
+          function toMinutes(t) {
+            const [h, m] = t.split(":").map(Number);
+            return h * 60 + m;
+          }
+          function fromMinutes(x) {
+            const h = Math.floor(x / 60)
+              .toString()
+              .padStart(2, "0");
+            const m = (x % 60).toString().padStart(2, "0");
+            return `${h}:${m}`;
+          }
+
+          const startMin = toMinutes(start);
+          const endMin = toMinutes(end);
+          if (
+            Number.isNaN(startMin) ||
+            Number.isNaN(endMin) ||
+            duration <= 0 ||
+            endMin <= startMin
+          ) {
+            alert(
+              "Please enter valid start/end times and a positive slot duration."
+            );
+            return;
+          }
+
+          for (let s = startMin; s < endMin; ) {
+            const e = Math.min(s + duration, endMin);
+            slots.push({ start: fromMinutes(s), end: fromMinutes(e) });
+            s = e;
+          }
+
+          const headerCells = ["<th>Day</th>"]
+            .concat(slots.map((sl) => `<th>${sl.start} - ${sl.end}</th>`))
+            .join("");
+          thead.innerHTML = `<tr>${headerCells}</tr>`;
+        }
+
+        const columns = section === "personal" ? slots.length : 8;
+
+        // Optional backend call
+        try {
+          const payload = {
+            section,
+            subjects: timetableData[section],
+            days,
+            columns,
+            slots: section === "personal" ? slots : null,
+          };
+          await apiFetch(
+            "http://localhost:8088/api/timetable/generate",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            },
+            5000
+          );
+        } catch (e) {
+          console.warn("Backend call failed", e);
+        }
+
+        days.forEach((day) => {
+          const row = document.createElement("tr");
+          const dayCell = document.createElement("td");
+          dayCell.textContent = day;
+          row.appendChild(dayCell);
+          for (let i = 0; i < columns; i++) {
+            const subjectCell = document.createElement("td");
+            if (timetableData[section].length > 0) {
+              const randomSubject =
+                timetableData[section][
+                  Math.floor(Math.random() * timetableData[section].length)
+                ];
+              subjectCell.textContent = randomSubject;
+            } else {
+              subjectCell.textContent = "N/A";
+            }
+            row.appendChild(subjectCell);
+          }
+          timetableBody.appendChild(row);
+        });
+
+        // Apply current view after generation
+        if (section === currentTab) applyViewModeToCurrentTable();
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        document
+          .querySelectorAll(".navbar-link")
+          .forEach((btn) => btn.classList.remove("active"));
+        if (tab === "school")
+          document
+            .querySelector(".navbar-link:nth-child(1)")
+            .classList.add("active");
+        else if (tab === "college")
+          document
+            .querySelector(".navbar-link:nth-child(2)")
+            .classList.add("active");
+        else if (tab === "personal")
+          document
+            .querySelector(".navbar-link:nth-child(3)")
+            .classList.add("active");
+
+        document.querySelectorAll(".timetable-section").forEach((section) => {
+          section.classList.remove("show");
+          section.style.display = "none";
+        });
+        const target = document.getElementById(`section-${tab}`);
+        target.style.display = "";
+        void target.offsetWidth; // force reflow for transition
+        target.classList.add("show");
+        applyViewModeToCurrentTable();
+      }
+
+      function autoGenerate() {
+        generateTimetable(currentTab);
+      }
+
+      function openManage() {
+        // Simple manage UX: scroll to the form of the current section
+        const section = document.getElementById(getCurrentSectionId());
+        section?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function exportCurrentTable() {
+        const table = getCurrentTable();
+        if (!table) {
+          alert("No table to export");
+          return;
+        }
+        const rows = [];
+        const ths = table.querySelectorAll("thead th");
+        rows.push(
+          Array.from(ths)
+            .map((th) => '"' + th.textContent.replaceAll('"', '""') + '"')
+            .join(",")
+        );
+        table.querySelectorAll("tbody tr").forEach((tr) => {
+          if (tr.style.display === "none") return; // respect daily filter
+          const cells = Array.from(tr.children).map(
+            (td) => '"' + (td.textContent || "").replaceAll('"', '""') + '"'
+          );
+          rows.push(cells.join(","));
+        });
+        const csv = rows.join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `timetable_${currentTab}_${viewMode}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      window.addEventListener("load", () => {
+        switchTab("school");
+        setViewMode("weekly");
+      });
+
+      // Chatbot logic with dummy API key support
+      const USE_LOCAL_DUMMY = false; // flip to false to call a real endpoint
+      const CHAT_API_KEY =
+        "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"; // user-provided key
+      const LLM_ENDPOINT = "https://api.openai.com/v1/chat/completions"; // example endpoint
+
+      function toggleChat() {
+        const panel = document.getElementById("chatbot-panel");
+        panel.classList.toggle("open");
+        panel.setAttribute(
+          "aria-hidden",
+          panel.classList.contains("open") ? "false" : "true"
+        );
+        if (panel.classList.contains("open")) {
+          setTimeout(() => {
+            document.getElementById("chatbot-input").focus();
+          }, 50);
+        }
+      }
+
+      function appendMessage(role, text) {
+        const list = document.getElementById("chatbot-messages");
+        const div = document.createElement("div");
+        div.className = `chat-msg ${role}`;
+        div.textContent = text;
+        list.appendChild(div);
+        list.scrollTop = list.scrollHeight;
+      }
+
+      function generateDummyResponse(prompt) {
+        // very simple heuristic reply
+        if (/timetable|schedule|subject/i.test(prompt)) {
+          return "Tip: Use Auto Generate to quickly fill your schedule. Add a few subjects first, then click Auto Generate.";
+        }
+        return "Echo: " + prompt;
+      }
+
+      async function streamChatCompletion(userText, botEl) {
+        try {
+          const res = await fetch(LLM_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + CHAT_API_KEY,
+            },
+            body: JSON.stringify({
+              model: "gpt-4o-mini",
+              stream: true,
+              temperature: 0.7,
+              messages: [
+                {
+                  role: "system",
+                  content: "You are a helpful assistant for a timetable app.",
+                },
+                { role: "user", content: userText },
+              ],
+            }),
+          });
+
+          if (!res.ok || !res.body) {
+            const err = await res.text().catch(() => "Unknown error");
+            botEl.textContent = "Error: " + err;
+            return;
+          }
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            let parts = buffer.split("\n\n");
+            buffer = parts.pop();
+            for (const part of parts) {
+              const line = part.trim();
+              if (!line) continue;
+              const prefix = "data: ";
+              if (!line.startsWith(prefix)) continue;
+              const dataStr = line.slice(prefix.length).trim();
+              if (dataStr === "[DONE]") return;
+              try {
+                const json = JSON.parse(dataStr);
+                const delta = json?.choices?.[0]?.delta?.content || "";
+                if (delta) {
+                  botEl.textContent += delta;
+                  botEl.parentElement.scrollTop = botEl.parentElement.scrollHeight;
+                }
+              } catch (_) {}
+            }
+          }
+
+          if (buffer.startsWith("data: ")) {
+            const dataStr = buffer.slice(6).trim();
+            if (dataStr !== "[DONE]") {
+              try {
+                const json = JSON.parse(dataStr);
+                const delta = json?.choices?.[0]?.delta?.content || "";
+                if (delta) botEl.textContent += delta;
+              } catch (_) {}
+            }
+          }
+        } catch (e) {
+          botEl.textContent = "Network error while contacting the chat service.";
+        }
+      }
+
+      async function sendChatMessage() {
+        const input = document.getElementById("chatbot-input");
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = "";
+        appendMessage("user", text);
+
+        // Create placeholder message to stream into
+        const list = document.getElementById("chatbot-messages");
+        const botEl = document.createElement("div");
+        botEl.className = "chat-msg bot";
+        botEl.textContent = "";
+        list.appendChild(botEl);
+        list.scrollTop = list.scrollHeight;
+
+        if (
+          USE_LOCAL_DUMMY ||
+          !CHAT_API_KEY ||
+          CHAT_API_KEY.includes("YOUR_DUMMY_KEY")
+        ) {
+          setTimeout(() => {
+            botEl.textContent = generateDummyResponse(text);
+            list.scrollTop = list.scrollHeight;
+          }, 350);
+          return;
+        }
+
+        await streamChatCompletion(text, botEl);
+      }
+    </script>
+  </body>
+</html>
